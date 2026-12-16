@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quickcap"
+version = "0.1.5"
+description = "Windows desktop screenshot & vector annotation tool with System Tray and Hybrid Quick-Share"
+requires-python = ">=3.13"
+dependencies = [
+    "PySide6>=6.8,<7.0",
+    "mss>=10.0,<11.0",
+    "psutil>=6.0,<8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9.0",
+]
+
+[project.gui-scripts]
+quickcap = "quickcap.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

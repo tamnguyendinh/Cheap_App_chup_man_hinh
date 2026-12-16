@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="QuickCap"
+    Manufacturer="TAM NGUYEN"
+    Version="$(var.AppVersion).0"
+    UpgradeCode="8B3F4C21-6E9D-4A5B-9C12-7D4E5F8A3B10"
+    Scope="perUser"
+    InstallerVersion="500"
+    Compressed="yes">
+
+    <SummaryInformation
+      Description="QuickCap — Windows desktop screenshot and vector annotation tool"
+      Manufacturer="TAM NGUYEN" />
+
+    <MajorUpgrade
+      DowngradeErrorMessage="A newer version of QuickCap is already installed."
+      AllowSameVersionUpgrades="yes" />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="QuickCapIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="QuickCapIcon.ico" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/tamnguyendinh/Cheap_App_quickcap_release" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="QUICKCAP_RELAUNCH" Secure="yes" />
+
+    <CustomAction
+      Id="CleanupAutostartOnUninstall"
+      Directory="LocalAppDataFolder"
+      ExeCommand="&quot;[INSTALLFOLDER]quickcap.exe&quot; --cleanup-autostart"
+      Execute="deferred"
+      Return="ignore"
+      Impersonate="yes" />
+
+    <CustomAction
+      Id="LaunchQuickCapAfterUpdate"
+      FileRef="QuickCapExe"
+      ExeCommand=""
+      Execute="immediate"
+      Return="asyncNoWait"
+      Impersonate="yes" />
+
+    <InstallExecuteSequence>
+      <Custom
+        Action="CleanupAutostartOnUninstall"
+        Before="RemoveFiles"
+        Condition='REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE' />
+      <Custom
+        Action="LaunchQuickCapAfterUpdate"
+        After="InstallFinalize"
+        Condition='QUICKCAP_RELAUNCH="1" AND NOT REMOVE="ALL"' />
+    </InstallExecuteSequence>
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="QuickCap">
+          <Directory Id="InternalFolder" Name="_internal" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="QuickCap" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="QuickCapComponents">
+      <Component Id="QuickCapMainExe" Directory="INSTALLFOLDER" Guid="2E7A1D44-8C35-4F9A-B61E-5A2C9D0E4F71">
+        <File Id="QuickCapExe" Source="$(var.PayloadDir)\quickcap.exe" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\QuickCap\Installer"
+          Name="InstallDir"
+          Type="string"
+          Value="[INSTALLFOLDER]"
+          KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+
+      <Files Directory="InternalFolder" Include="$(var.PayloadDir)\_internal\**" />
+
+      <Component Id="QuickCapStartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="6F1C9B82-4D03-4E77-8A2B-1C9E3D6F5A84">
+        <Shortcut
+          Id="StartMenuShortcut"
+          Name="QuickCap"
+          Description="QuickCap — Windows screenshot &amp; vector annotation tool"
+          Target="[#QuickCapExe]"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="QuickCapIcon.ico" />
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\QuickCap\Installer"
+          Name="StartMenuShortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+
+      <Component Id="QuickCapDesktopShortcut" Directory="DesktopFolder" Guid="9A4D2E15-7B60-4C88-A13F-0E8B5C7D2A93">
+        <Shortcut
+          Id="DesktopShortcut"
+          Name="QuickCap"
+          Description="QuickCap — Windows screenshot &amp; vector annotation tool"
+          Target="[#QuickCapExe]"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="QuickCapIcon.ico" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\QuickCap\Installer"
+          Name="DesktopShortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature" Title="QuickCap" Level="1">
+      <ComponentGroupRef Id="QuickCapComponents" />
+    </Feature>
+  </Package>
+</Wix>

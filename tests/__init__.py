@@ -1,0 +1,1 @@
+"""QuickCap automated test suite."""

@@ -1,0 +1,19 @@
+# AI Context (ceo-kit)
+/AGENTS.md
+/CLAUDE.md
+
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Testing & Local Temp Artifacts
+.pytest_cache/
+.coverage
+.tmp/
+.anvien/
